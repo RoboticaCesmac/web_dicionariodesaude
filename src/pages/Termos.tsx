@@ -60,7 +60,6 @@ export default function Termos() {
   const [termos, setTermos] = useState<any[]>([])
 
   const [showNew, setShowNew] = useState(false)
-  const [tipoTermo, setTipoTermo] = useState<'cientifico' | 'popular'>('cientifico')
   const [novo, setNovo] = useState({
     cientifico: '',
     populares: '',
@@ -72,7 +71,6 @@ export default function Termos() {
 
   const [edit, setEdit] = useState<null | {
     id: string
-    tipo: 'cientifico' | 'popular'
     cientifico: string
     populares: string
     descricao: string
@@ -91,9 +89,9 @@ export default function Termos() {
   }, [])
 
   async function salvarNovo() {
-    const nomes = montarTermo(novo, tipoTermo)
+    const nomes = montarTermo(novo)
     if (!nomes) {
-      alert('Preencha o nome do tipo selecionado.')
+      alert('Preencha o nome científico ou pelo menos um nome popular.')
       return
     }
     if (!novo.categoria) {
@@ -103,7 +101,7 @@ export default function Termos() {
 
     const atualizadoEm = new Date().toISOString().slice(0, 10)
 
-    // Os dois nomes são sempre salvos; o tipo só define qual é obrigatório
+    // Os dois nomes são salvos; o tipo é calculado a partir do que foi preenchido
     const dadosTermo = {
       ...nomes,
       descricao: novo.descricao.trim() || '',
@@ -117,24 +115,13 @@ export default function Termos() {
     setTermos(prev => [term, ...prev])
     setShowNew(false)
     setNovo({ cientifico: '', populares: '', descricao: '', area: 'Medicina', categoria: '', status: 'Pendente' })
-    setTipoTermo('cientifico')
   }
 
   function abrirEdicao(t: any) {
     console.log('Dados do termo para edição:', t);
     try {
-      // Determinar o tipo baseado nos dados
-      let tipo: 'cientifico' | 'popular' = 'cientifico';
-      if (t.tipo) {
-        tipo = t.tipo === 'popular' ? 'popular' : 'cientifico';
-      } else {
-        // Fallback: se tem científico preenchido, é científico
-        tipo = (t.cientifico && t.cientifico.trim() !== '') ? 'cientifico' : 'popular';
-      }
-      
       setEdit({
         id: t.id,
-        tipo,
         cientifico: t.cientifico ?? '',
         populares: Array.isArray(t.populares) ? t.populares.join(', ') : '',
         descricao: t.descricao ?? '',
@@ -161,13 +148,13 @@ export default function Termos() {
       console.log('Token do usuário:', idToken);
       const atualizadoEm = new Date().toISOString().slice(0, 10)
       
-      const nomes = montarTermo(edit, edit.tipo)
+      const nomes = montarTermo(edit)
       if (!nomes) {
-        alert('Preencha o nome do tipo selecionado.')
+        alert('Preencha o nome científico ou pelo menos um nome popular.')
         return
       }
 
-      // Os dois nomes são sempre salvos; o tipo só define qual é obrigatório
+      // Os dois nomes são salvos; o tipo é calculado a partir do que foi preenchido
       const patch = {
         ...nomes,
         descricao: edit.descricao.trim() || '',
@@ -247,31 +234,9 @@ export default function Termos() {
           <div className="card w-[560px] max-w-[95vw]">
             <div className="text-lg font-semibold mb-2">Adicionar novo termo</div>
             <div className="grid gap-3">
-              <div className="flex gap-3">
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input 
-                    type="radio" 
-                    name="tipoTermo" 
-                    value="cientifico"
-                    checked={tipoTermo === 'cientifico'}
-                    onChange={() => setTipoTermo('cientifico')}
-                    className="w-4 h-4"
-                  />
-                  <span className="text-sm font-medium">Termo Científico</span>
-                </label>
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input 
-                    type="radio" 
-                    name="tipoTermo" 
-                    value="popular"
-                    checked={tipoTermo === 'popular'}
-                    onChange={() => setTipoTermo('popular')}
-                    className="w-4 h-4"
-                  />
-                  <span className="text-sm font-medium">Termo Popular</span>
-                </label>
-              </div>
-              <input className="input" placeholder="Digite o termo científico" value={novo.cientifico} onChange={e => setNovo({ ...novo, cientifico: e.target.value })}/>
+
+              <div className="text-xs text-slate-500 -mb-1">Preencha o nome científico, os nomes populares ou os dois.</div>
+              <input className="input" placeholder="Nome científico" value={novo.cientifico} onChange={e => setNovo({ ...novo, cientifico: e.target.value })}/>
               <input className="input" placeholder="Nomes populares (separados por vírgula)" value={novo.populares} onChange={e => setNovo({ ...novo, populares: e.target.value })}/>
               <textarea className="input min-h-[100px] resize-y" placeholder="Descrição do termo (opcional)" value={novo.descricao} onChange={e => setNovo({ ...novo, descricao: e.target.value })}/>
               <div className="grid grid-cols-2 gap-3">
@@ -287,10 +252,7 @@ export default function Termos() {
                 <option value="Pendente">Pendente</option><option value="Verificado">Verificado</option>
               </select>
               <div className="flex justify-end gap-2 pt-2">
-                <button onClick={() => {
-                  setShowNew(false);
-                  setTipoTermo('cientifico');
-                }} className="border rounded-xl px-4 py-2">Cancelar</button>
+                <button onClick={() => setShowNew(false)} className="border rounded-xl px-4 py-2">Cancelar</button>
                 <button onClick={salvarNovo} className="btn">Salvar</button>
               </div>
             </div>
@@ -304,8 +266,8 @@ export default function Termos() {
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-slate-600">
-              <th className="py-2">Tipo</th>
-              <th>Nome do Termo</th>
+              <th className="py-2">Nome científico</th>
+              <th>Nomes populares</th>
               <th>Descrição</th>
               <th>Área</th>
               <th>Categoria</th>
@@ -317,22 +279,11 @@ export default function Termos() {
           <tbody>
             {filtrados.map(t => (
               <tr key={t.id} className="border-t">
-                <td className="py-3">
-                  <span className={`badge ${
-                    t.tipo === 'cientifico' ? 'bg-indigo-100 text-indigo-700' : 
-                    t.tipo === 'popular' ? 'bg-amber-100 text-amber-700' :
-                    t.tipo === 'misto' ? 'bg-purple-100 text-purple-700' :
-                    t.cientifico ? 'bg-indigo-100 text-indigo-700' : 'bg-amber-100 text-amber-700'
-                  }`}>
-                    {t.tipo === 'cientifico' ? 'Científico' : 
-                     t.tipo === 'popular' ? 'Popular' :
-                     t.tipo === 'misto' ? 'Misto' :
-                     t.cientifico ? 'Científico' : 'Popular'}
-                  </span>
+                <td className="py-3 font-medium">
+                  {t.cientifico?.trim() ? t.cientifico : <span className="text-slate-400">—</span>}
                 </td>
                 <td className="py-3">
-                  {t.tipo === 'cientifico' || t.cientifico ? t.cientifico : 
-                   Array.isArray(t.populares) && t.populares.length > 0 ? t.populares.join(', ') : '-'}
+                  {Array.isArray(t.populares) && t.populares.length > 0 ? t.populares.join(', ') : <span className="text-slate-400">—</span>}
                 </td>
                 <td className="py-3">
                   {t.descricao || '-'}
@@ -391,31 +342,9 @@ export default function Termos() {
           <div className="card w-[560px] max-w-[95vw]" onClick={(e) => e.stopPropagation()}>
             <div className="text-lg font-semibold mb-2">Editar termo</div>
             <div className="grid gap-3">
-              <div className="flex gap-3">
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input 
-                    type="radio" 
-                    name="tipoTermoEdit" 
-                    value="cientifico"
-                    checked={edit.tipo === 'cientifico'}
-                    onChange={() => setEdit({ ...edit, tipo: 'cientifico' })}
-                    className="w-4 h-4"
-                  />
-                  <span className="text-sm font-medium">Termo Científico</span>
-                </label>
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input 
-                    type="radio" 
-                    name="tipoTermoEdit" 
-                    value="popular"
-                    checked={edit.tipo === 'popular'}
-                    onChange={() => setEdit({ ...edit, tipo: 'popular' })}
-                    className="w-4 h-4"
-                  />
-                  <span className="text-sm font-medium">Termo Popular</span>
-                </label>
-              </div>
-              <input className="input" placeholder="Digite o termo científico" value={edit.cientifico} onChange={e => setEdit({ ...edit, cientifico: e.target.value })}/>
+
+              <div className="text-xs text-slate-500 -mb-1">Preencha o nome científico, os nomes populares ou os dois.</div>
+              <input className="input" placeholder="Nome científico" value={edit.cientifico} onChange={e => setEdit({ ...edit, cientifico: e.target.value })}/>
               <input className="input" placeholder="Nomes populares (separados por vírgula)" value={edit.populares} onChange={e => setEdit({ ...edit, populares: e.target.value })}/>
               <textarea className="input min-h-[100px] resize-y" placeholder="Descrição do termo (opcional)" value={edit.descricao} onChange={e => setEdit({ ...edit, descricao: e.target.value })}/>
               <div className="grid grid-cols-2 gap-3">

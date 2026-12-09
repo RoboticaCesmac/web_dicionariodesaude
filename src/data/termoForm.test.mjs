@@ -2,35 +2,34 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { montarTermo } from './termoForm.ts'
 
-test('científico com populares', () => {
+test('os dois nomes: tipo misto', () => {
   assert.deepEqual(
-    montarTermo({ cientifico: ' Cefaleia ', populares: 'dor de cabeça, enxaqueca' }, 'cientifico'),
-    { cientifico: 'Cefaleia', populares: ['dor de cabeça', 'enxaqueca'], tipo: 'cientifico' },
+    montarTermo({ cientifico: ' Cefaleia ', populares: 'dor de cabeça, enxaqueca' }),
+    { cientifico: 'Cefaleia', populares: ['dor de cabeça', 'enxaqueca'], tipo: 'misto' },
   )
 })
 
-test('edição de termo popular preserva científico', () => {
+test('só científico: tipo cientifico', () => {
   assert.deepEqual(
-    montarTermo({ cientifico: 'Herpes zóster', populares: 'Cobreiro' }, 'popular'),
-    { cientifico: 'Herpes zóster', populares: ['Cobreiro'], tipo: 'popular' },
+    montarTermo({ cientifico: 'Cefaleia', populares: '' }),
+    { cientifico: 'Cefaleia', populares: [], tipo: 'cientifico' },
+  )
+})
+
+test('só popular: tipo popular', () => {
+  assert.deepEqual(
+    montarTermo({ cientifico: '', populares: 'Cobreiro' }),
+    { cientifico: '', populares: ['Cobreiro'], tipo: 'popular' },
   )
 })
 
 test('limpa populares', () => {
   assert.deepEqual(
-    montarTermo({ cientifico: 'Cefaleia', populares: ' dor de cabeça , ,enxaqueca ' }, 'cientifico')?.populares,
+    montarTermo({ cientifico: 'Cefaleia', populares: ' dor de cabeça , ,enxaqueca ' })?.populares,
     ['dor de cabeça', 'enxaqueca'],
   )
 })
 
-test('popular sem científico', () => {
-  assert.deepEqual(
-    montarTermo({ cientifico: '', populares: 'Cobreiro' }, 'popular'),
-    { cientifico: '', populares: ['Cobreiro'], tipo: 'popular' },
-  )
-})
-
-test('obrigatório vazio', () => {
-  assert.equal(montarTermo({ cientifico: '  ', populares: 'x' }, 'cientifico'), null)
-  assert.equal(montarTermo({ cientifico: 'X', populares: ' , ' }, 'popular'), null)
+test('nenhum nome: null', () => {
+  assert.equal(montarTermo({ cientifico: '  ', populares: ' , ' }), null)
 })
