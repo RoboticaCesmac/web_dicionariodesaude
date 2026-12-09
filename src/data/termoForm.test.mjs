@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { montarTermo } from './termoForm.ts'
+import { montarTermo, tipoDoTermo } from './termoForm.ts'
 
 test('os dois nomes: tipo misto', () => {
   assert.deepEqual(
@@ -32,4 +32,12 @@ test('limpa populares', () => {
 
 test('nenhum nome: null', () => {
   assert.equal(montarTermo({ cientifico: '  ', populares: ' , ' }), null)
+})
+
+test('tipo do termo calculado pelos nomes', () => {
+  assert.equal(tipoDoTermo({ cientifico: 'enxa', populares: ['Dor de cabeca'] }), 'misto')
+  assert.equal(tipoDoTermo({ cientifico: 'Cefaleia', populares: [] }), 'cientifico')
+  assert.equal(tipoDoTermo({ cientifico: '', populares: ['Cobreiro'] }), 'popular')
+  assert.equal(tipoDoTermo({ cientifico: '  ', populares: ['', ' '] }), null)
+  assert.equal(tipoDoTermo({}), null)
 })

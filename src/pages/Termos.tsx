@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react'
 import { Layout } from '../components/Layout'
 import { categoriasApi, termosApi } from '../data/repo'
-import { montarTermo } from '../data/termoForm'
+import { montarTermo, tipoDoTermo } from '../data/termoForm'
 import { Plus, CheckCircle2, Hourglass, Edit2, Trash2 } from 'lucide-react'
 import { auth, db } from '../integrations/firebase/client'
 import { User } from 'firebase/auth'
@@ -266,7 +266,8 @@ export default function Termos() {
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-slate-600">
-              <th className="py-2">Nome científico</th>
+              <th className="py-2">Tipo</th>
+              <th>Nome científico</th>
               <th>Nomes populares</th>
               <th>Descrição</th>
               <th>Área</th>
@@ -279,6 +280,16 @@ export default function Termos() {
           <tbody>
             {filtrados.map(t => (
               <tr key={t.id} className="border-t">
+                <td className="py-3">
+                  {(() => {
+                    const tipo = tipoDoTermo(t)
+                    const estilo = tipo === 'misto' ? 'bg-purple-100 text-purple-700'
+                      : tipo === 'cientifico' ? 'bg-indigo-100 text-indigo-700'
+                      : 'bg-amber-100 text-amber-700'
+                    const rotulo = tipo === 'misto' ? 'Misto' : tipo === 'cientifico' ? 'Científico' : 'Popular'
+                    return tipo ? <span className={'badge ' + estilo}>{rotulo}</span> : <span className="text-slate-400">—</span>
+                  })()}
+                </td>
                 <td className="py-3 font-medium">
                   {t.cientifico?.trim() ? t.cientifico : <span className="text-slate-400">—</span>}
                 </td>
