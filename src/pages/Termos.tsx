@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react'
 import { Layout } from '../components/Layout'
 import { categoriasApi, termosApi } from '../data/repo'
+import { montarTermo } from '../data/termoForm'
 import { Plus, CheckCircle2, Hourglass, Edit2, Trash2 } from 'lucide-react'
 import { auth, db } from '../integrations/firebase/client'
 import { User } from 'firebase/auth'
@@ -90,36 +91,21 @@ export default function Termos() {
   }, [])
 
   async function salvarNovo() {
-    // Validar campos obrigatórios baseado no tipo
-    if (tipoTermo === 'cientifico' && !novo.cientifico.trim()) return
-    if (tipoTermo === 'popular' && !novo.populares.trim()) return
-    if (!novo.categoria) return
-    
+    const nomes = montarTermo(novo, tipoTermo)
+    if (!nomes || !novo.categoria) return
+
     const atualizadoEm = new Date().toISOString().slice(0, 10)
-    
-    // Se for termo popular, deixar o campo científico vazio e preencher apenas populares
-    const dadosTermo = tipoTermo === 'cientifico' 
-      ? {
-          cientifico: novo.cientifico.trim(),
-          populares: novo.populares ? novo.populares.split(',').map(s => s.trim()).filter(Boolean) : [],
-          descricao: novo.descricao.trim() || '',
-          tipo: 'cientifico' as const,
-          area: novo.area as Area,
-          categoria: novo.categoria,
-          status: novo.status,
-          atualizadoEm,
-        }
-      : {
-          cientifico: '', // Campo vazio para termo popular
-          populares: novo.populares.split(',').map(s => s.trim()).filter(Boolean),
-          descricao: novo.descricao.trim() || '',
-          tipo: 'popular' as const,
-          area: novo.area as Area,
-          categoria: novo.categoria,
-          status: novo.status,
-          atualizadoEm,
-        }
-    
+
+    // Os dois nomes são sempre salvos; o tipo só define qual é obrigatório
+    const dadosTermo = {
+      ...nomes,
+      descricao: novo.descricao.trim() || '',
+      area: novo.area as Area,
+      categoria: novo.categoria,
+      status: novo.status,
+      atualizadoEm,
+    }
+
     const term = await termosApi.create(dadosTermo as any)
     setTermos(prev => [term, ...prev])
     setShowNew(false)
@@ -168,29 +154,22 @@ export default function Termos() {
       console.log('Token do usuário:', idToken);
       const atualizadoEm = new Date().toISOString().slice(0, 10)
       
-      // Construir dados baseado no tipo selecionado
-      const patch = edit.tipo === 'cientifico'
-        ? {
-            cientifico: edit.cientifico.trim(),
-            populares: edit.populares ? edit.populares.split(',').map(s => s.trim()).filter(Boolean) : [],
-            descricao: edit.descricao.trim() || '',
-            tipo: 'cientifico' as const,
-            area: edit.area,
-            categoria: edit.categoria,
-            status: edit.status,
-            atualizadoEm,
-          }
-        : {
-            cientifico: '',
-            populares: edit.populares.split(',').map(s => s.trim()).filter(Boolean),
-            descricao: edit.descricao.trim() || '',
-            tipo: 'popular' as const,
-            area: edit.area,
-            categoria: edit.categoria,
-            status: edit.status,
-            atualizadoEm,
-          }
-      
+      const nomes = montarTermo(edit, edit.tipo)
+      if (!nomes) {
+        alert('Preencha o nome do tipo selecionado.')
+        return
+      }
+
+      // Os dois nomes são sempre salvos; o tipo só define qual é obrigatório
+      const patch = {
+        ...nomes,
+        descricao: edit.descricao.trim() || '',
+        area: edit.area,
+        categoria: edit.categoria,
+        status: edit.status,
+        atualizadoEm,
+      }
+
       await termosApi.update(edit.id, patch as any)
       setTermos(prev => prev.map(t => (t.id === edit.id ? { ...t, ...patch } : t)))
       setEdit(null)
@@ -285,11 +264,8 @@ export default function Termos() {
                   <span className="text-sm font-medium">Termo Popular</span>
                 </label>
               </div>
-              {tipoTermo === 'cientifico' ? (
-                <input className="input" placeholder="Digite o termo científico" value={novo.cientifico} onChange={e => setNovo({ ...novo, cientifico: e.target.value })}/>
-              ) : (
-                <input className="input" placeholder="Nomes populares (separados por vírgula)" value={novo.populares} onChange={e => setNovo({ ...novo, populares: e.target.value })}/>
-              )}
+              <input className="input" placeholder="Digite o termo científico" value={novo.cientifico} onChange={e => setNovo({ ...novo, cientifico: e.target.value })}/>
+              <input className="input" placeholder="Nomes populares (separados por vírgula)" value={novo.populares} onChange={e => setNovo({ ...novo, populares: e.target.value })}/>
               <textarea className="input min-h-[100px] resize-y" placeholder="Descrição do termo (opcional)" value={novo.descricao} onChange={e => setNovo({ ...novo, descricao: e.target.value })}/>
               <div className="grid grid-cols-2 gap-3">
                 <select className="select" value={novo.area} onChange={e => setNovo({ ...novo, area: e.target.value as Area })}>
@@ -432,11 +408,8 @@ export default function Termos() {
                   <span className="text-sm font-medium">Termo Popular</span>
                 </label>
               </div>
-              {edit.tipo === 'cientifico' ? (
-                <input className="input" placeholder="Digite o termo científico" value={edit.cientifico} onChange={e => setEdit({ ...edit, cientifico: e.target.value })}/>
-              ) : (
-                <input className="input" placeholder="Nomes populares (separados por vírgula)" value={edit.populares} onChange={e => setEdit({ ...edit, populares: e.target.value })}/>
-              )}
+              <input className="input" placeholder="Digite o termo científico" value={edit.cientifico} onChange={e => setEdit({ ...edit, cientifico: e.target.value })}/>
+              <input className="input" placeholder="Nomes populares (separados por vírgula)" value={edit.populares} onChange={e => setEdit({ ...edit, populares: e.target.value })}/>
               <textarea className="input min-h-[100px] resize-y" placeholder="Descrição do termo (opcional)" value={edit.descricao} onChange={e => setEdit({ ...edit, descricao: e.target.value })}/>
               <div className="grid grid-cols-2 gap-3">
                 <select className="select" value={edit.area} onChange={e => setEdit({ ...edit, area: e.target.value as Area })}>
