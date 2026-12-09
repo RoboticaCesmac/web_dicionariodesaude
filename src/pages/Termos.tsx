@@ -92,7 +92,14 @@ export default function Termos() {
 
   async function salvarNovo() {
     const nomes = montarTermo(novo, tipoTermo)
-    if (!nomes || !novo.categoria) return
+    if (!nomes) {
+      alert('Preencha o nome do tipo selecionado.')
+      return
+    }
+    if (!novo.categoria) {
+      alert('Selecione a categoria.')
+      return
+    }
 
     const atualizadoEm = new Date().toISOString().slice(0, 10)
 
