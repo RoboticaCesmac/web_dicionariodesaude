@@ -286,7 +286,7 @@ export default function Termos() {
                     const estilo = tipo === 'misto' ? 'bg-purple-100 text-purple-700'
                       : tipo === 'cientifico' ? 'bg-indigo-100 text-indigo-700'
                       : 'bg-amber-100 text-amber-700'
-                    const rotulo = tipo === 'misto' ? 'Misto' : tipo === 'cientifico' ? 'Científico' : 'Popular'
+                    const rotulo = tipo === 'misto' ? 'Ambos' : tipo === 'cientifico' ? 'Científico' : 'Popular'
                     return tipo ? <span className={'badge ' + estilo}>{rotulo}</span> : <span className="text-slate-400">—</span>
                   })()}
                 </td>
