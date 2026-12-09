@@ -47,6 +47,8 @@ export interface Termo {
   categoria: string
   status: Status
   atualizadoEm: string
+  descricao?: string
+  criadoEm?: string
 }
 
 /* =========================
@@ -243,6 +245,8 @@ export const termosApi = {
         categoria: data.categoria ?? '',
         status: data.status as Status,
         atualizadoEm: data.atualizadoEm ?? '',
+        descricao: data.descricao ?? '',
+        criadoEm: data.criadoEm ?? undefined,
       } as Termo
     })
   },
