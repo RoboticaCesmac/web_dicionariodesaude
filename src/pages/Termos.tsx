@@ -109,6 +109,7 @@ export default function Termos() {
       categoria: novo.categoria,
       status: novo.status,
       atualizadoEm,
+      criadoEm: atualizadoEm,
     }
 
     const term = await termosApi.create(dadosTermo as any)
